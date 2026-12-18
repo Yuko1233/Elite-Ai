@@ -2147,3 +2147,50 @@ function truncate(str, n) {
 </script>
 </body>
 </html>
+<!-- ПАТЧ ELITE PRIME: Ключевое слово 1–2 слова -->
+<script>
+function extractKeyword(q) {
+  const stopWords = new Set([
+    'что','такое','как','почему','зачем','кто','где','когда','объясни','объяснить',
+    'расскажи','напиши','написать','мне','пожалуйста','это','про','для','или','на',
+    'в','с','по','и','а','ли','можно','нужно','дай','покажи','скажи','есть','быть',
+    'такой','какой','какие','какая','работает','работают','проверить','информацию',
+    'текст','короткое','эссе','простыми','словами','принцип','работы','сделай',
+    'сгенерировать','генерировать','изображение','нарисуй','короткий','свой','запрос'
+  ]);
+
+  const clean = q.replace(/[?!.,:;"'()\[\]{}]/g, ' ').replace(/\s+/g, ' ').trim();
+  const tokens = clean.split(' ').map((w, i) => ({
+    w,
+    low: w.toLowerCase(),
+    i,
+    ok: w.length > 2 && !stopWords.has(w.toLowerCase())
+  })).filter(t => t.ok);
+
+  if (!tokens.length) return clean.slice(0, 30);
+
+  // Ищем два стоящих рядом значимых слова (например: "искусственный интеллект")
+  for (let i = 0; i < tokens.length - 1; i++) {
+    if (tokens[i + 1].i === tokens[i].i + 1) {
+      return tokens[i].w + ' ' + tokens[i + 1].w;
+    }
+  }
+
+  if (tokens.length >= 2) {
+    return tokens[0].w + ' ' + tokens[1].w;
+  }
+  return tokens[0].w;
+}
+
+// Обновляет подпись шага 2 в карточке ответа
+const eliteObserver = new MutationObserver(() => {
+  document.querySelectorAll('.p-step b').forEach(el => {
+    if (el.textContent.includes('2. Ключ. слово')) {
+      el.textContent = '2. Ключ. слова (1–2)';
+    }
+  });
+});
+window.addEventListener('DOMContentLoaded', () => {
+  eliteObserver.observe(document.body, { childList: true, subtree: true });
+});
+</script>
